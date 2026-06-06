@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Dinh Dưỡng Gia Đình</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #00b96b;
+      --primary-dark: #009955;
+      --primary-light: #e6f9f1;
+      --primary-mid: #b3efd5;
+      --accent: #ff6b6b;
+      --accent-light: #fff0f0;
+      --blue: #4a90d9;
+      --blue-light: #eaf3fc;
+      --orange: #f5a623;
+      --orange-light: #fff8ec;
+      --purple: #8b5cf6;
+      --purple-light: #f5f0ff;
+      --gray-50: #f8faf9;
+      --gray-100: #f0f4f2;
+      --gray-200: #e2e8e5;
+      --gray-400: #9eafa8;
+      --gray-600: #6b7c76;
+      --text: #1a2e25;
+      --text-2: #4a5e56;
+      --text-3: #8a9e97;
+      --card-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+      --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.1), 0 12px 32px rgba(0,0,0,0.1);
+      --radius-sm: 10px;
+      --radius: 16px;
+      --radius-lg: 24px;
+      --nav-h: 64px;
+      --bottom-h: 72px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+      background: var(--gray-50);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ───────── HEADER ───────── */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #00d68f 100%);
+      color: white;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--nav-h);
+      position: sticky; top: 0; z-index: 200;
+      box-shadow: 0 2px 16px rgba(0,185,107,0.25);
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-logo {
+      width: 38px; height: 38px; background: rgba(255,255,255,0.2);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; }
+    header h1 small { font-size: 0.72rem; font-weight: 400; opacity: 0.8; display: block; }
+    .header-date {
+      background: rgba(255,255,255,0.18); border-radius: 20px;
+      padding: 4px 12px; font-size: 0.78rem; font-weight: 500;
+    }
+
+    /* ───────── TOP NAV (desktop) ───────── */
+    .top-nav {
+      background: white;
+      display: flex;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      position: sticky; top: var(--nav-h); z-index: 100;
+    }
+    .top-nav::-webkit-scrollbar { display: none; }
+    .top-nav button {
+      background: none; border: none; cursor: pointer;
+      padding: 0 16px; height: 50px; font-size: 0.88rem; font-weight: 600;
+      color: var(--text-3); border-bottom: 3px solid transparent;
+      margin-bottom: -1px; white-space: nowrap; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .top-nav button:hover { color: var(--primary-dark); }
+    .top-nav button.active { color: var(--primary-dark); border-bottom-color: var(--primary); }
+    .top-nav button .nav-icon { font-size: 1rem; }
+
+    /* ───────── BOTTOM NAV (mobile) ───────── */
+    .bottom-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: var(--bottom-h);
+      background: white;
+      border-top: 1px solid var(--gray-200);
+      z-index: 200;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+      padding: 0 4px;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .bottom-nav-inner {
+      display: flex; height: 100%; align-items: stretch;
+    }
+    .bottom-nav button {
+      flex: 1; background: none; border: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 2px; color: var(--text-3);
+      transition: all 0.2s; border-radius: 12px; margin: 6px 2px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bottom-nav button .bn-icon { font-size: 1.35rem; line-height: 1; }
+    .bottom-nav button .bn-label { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2px; }
+    .bottom-nav button.active { color: var(--primary-dark); background: var(--primary-light); }
+    .bottom-nav button.active .bn-icon { transform: scale(1.1); }
+
+    /* ───────── LAYOUT ───────── */
+    main {
+      max-width: 920px; margin: 0 auto;
+      padding: 20px 16px 24px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ───────── CARD ───────── */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: box-shadow 0.2s;
+    }
+    .card-title {
+      font-size: 0.95rem; font-weight: 800; color: var(--text);
+      margin-bottom: 18px; display: flex; align-items: center; gap: 8px;
+    }
+    .card-title .icon-wrap {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .icon-green { background: var(--primary-light); }
+    .icon-blue  { background: var(--blue-light); }
+    .icon-orange{ background: var(--orange-light); }
+    .icon-red   { background: var(--accent-light); }
+    .icon-purple{ background: var(--purple-light); }
+
+    /* ───────── FORMS ───────── */
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block; font-size: 0.75rem; font-weight: 700;
+      color: var(--text-3); margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    input[type=text], input[type=number], input[type=date], select, textarea {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm); font-size: 0.95rem;
+      color: var(--text); transition: all 0.2s;
+      outline: none; background: white; appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239eafa8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    /* ───────── BUTTONS ───────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 20px; border: none; border-radius: var(--radius-sm);
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #00d68f);
+      color: white; box-shadow: 0 4px 12px rgba(0,185,107,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,185,107,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-danger { background: var(--accent-light); color: var(--accent); }
+    .btn-danger:hover { background: var(--accent); color: white; }
+    .btn-ghost { background: var(--gray-100); color: var(--text-2); }
+    .btn-ghost:hover { background: var(--gray-200); }
+    .btn-sm { padding: 7px 13px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-full { width: 100%; }
+
+    /* ───────── MEMBER CARDS ───────── */
+    .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .member-card {
+      background: var(--gray-50); border-radius: var(--radius);
+      padding: 16px; position: relative;
+      border: 2px solid transparent; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .member-card:hover { border-color: var(--primary-mid); box-shadow: var(--card-shadow-hover); }
+    .member-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem; margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .member-name { font-weight: 800; font-size: 0.95rem; }
+    .member-meta { font-size: 0.78rem; color: var(--text-3); margin-top: 3px; line-height: 1.5; }
+    .member-goal-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--primary-light); color: var(--primary-dark);
+      border-radius: 20px; padding: 3px 8px; font-size: 0.72rem; font-weight: 700;
+      margin-top: 8px;
+    }
+    .member-del {
+      position: absolute; top: 10px; right: 10px;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: none; border: none; cursor: pointer;
+      font-size: 0.85rem; color: var(--text-3);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .member-del:hover { background: var(--accent-light); color: var(--accent); }
+
+    /* ───────── MEAL ENTRIES ───────── */
+    .meal-group-title {
+      font-size: 0.78rem; font-weight: 800; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.6px;
+      margin: 14px 0 8px; display: flex; align-items: center; gap: 6px;
+    }
+    .meal-group-title::after {
+      content: ''; flex: 1; height: 1px; background: var(--gray-200);
+    }
+    .meal-entry {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px; background: var(--gray-50); border-radius: 12px;
+      margin-bottom: 8px; border: 1px solid var(--gray-200);
+      transition: all 0.2s;
+    }
+    .meal-entry:hover { border-color: var(--primary-mid); }
+    .meal-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .meal-info { flex: 1; min-width: 0; }
+    .meal-name { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meal-sub { font-size: 0.75rem; color: var(--text-3); margin-top: 2px; }
+    .meal-cals { font-weight: 800; color: var(--primary-dark); font-size: 0.95rem; white-space: nowrap; }
+
+    /* ───────── BADGES ───────── */
+    .badge-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+    .badge {
+      padding: 2px 7px; border-radius: 20px;
+      font-size: 0.7rem; font-weight: 700;
+    }
+    .b-p { background: var(--blue-light); color: var(--blue); }
+    .b-c { background: var(--orange-light); color: var(--orange); }
+    .b-f { background: var(--accent-light); color: var(--accent); }
+
+    /* ───────── PROGRESS ───────── */
+    .progress-bar-wrap { margin: 10px 0; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-3); margin-bottom: 5px; font-weight: 600; }
+    .progress-track { height: 8px; background: var(--gray-200); border-radius: 6px; overflow: hidden; }
+    .progress-fill {
+      height: 100%; border-radius: 6px;
+      transition: width 0.7s cubic-bezier(.34,1.56,.64,1);
+    }
+    .pf-green  { background: linear-gradient(90deg, var(--primary), #00d68f); }
+    .pf-orange { background: linear-gradient(90deg, var(--orange), #ffb347); }
+    .pf-red    { background: linear-gradient(90deg, var(--accent), #ff8e53); }
+
+    /* ───────── STAT CARDS ───────── */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-card {
+      background: var(--gray-50); border-radius: var(--radius-sm);
+      padding: 14px 10px; text-align: center;
+      border: 1px solid var(--gray-200);
+    }
+    .stat-val { font-size: 1.6rem; font-weight: 900; line-height: 1.1; margin: 4px 0; }
+    .stat-label { font-size: 0.7rem; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-unit { font-size: 0.72rem; color: var(--text-3); margin-top: 2px; }
+
+    /* ───────── PERSON BLOCK ───────── */
+    .person-block {
+      border-radius: var(--radius); overflow: hidden;
+      border: 1px solid var(--gray-200); margin-bottom: 14px;
+    }
+    .person-header {
+      padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+      background: var(--gray-50);
+    }
+    .person-ava { font-size: 2rem; }
+    .person-info { flex: 1; }
+    .person-name { font-weight: 800; font-size: 1rem; }
+    .person-cals { font-size: 1.5rem; font-weight: 900; color: var(--primary-dark); line-height: 1; }
+    .person-goal-text { font-size: 0.78rem; color: var(--text-3); }
+    .person-body { padding: 14px 16px; }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
+    }
+    .sc-good   { background: var(--primary-light); color: var(--primary-dark); }
+    .sc-warn   { background: var(--orange-light); color: var(--orange); }
+    .sc-danger { background: var(--accent-light); color: var(--accent); }
+    .sc-low    { background: var(--blue-light); color: var(--blue); }
+
+    /* ───────── SUGGESTION CARD ───────── */
+    .suggestion-card {
+      background: linear-gradient(135deg, #fff8ec 0%, #fff3e0 100%);
+      border: 1.5px solid #ffd180;
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+      animation: fadeSlide 0.4s ease;
+    }
+    .suggestion-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .suggestion-header h4 { font-size: 0.88rem; font-weight: 800; color: #b45309; }
+    .suggestion-deficit {
+      font-size: 0.78rem; color: #92400e; background: rgba(255,209,128,0.4);
+      padding: 2px 8px; border-radius: 20px; font-weight: 600;
+    }
+    .suggestion-items { display: flex; flex-direction: column; gap: 8px; }
+    .suggestion-item {
+      background: white; border-radius: 10px; padding: 11px 13px;
+      display: flex; align-items: center; gap: 10px;
+      border: 1px solid rgba(255,209,128,0.5); cursor: pointer;
+      transition: all 0.2s;
+    }
+    .suggestion-item:hover { border-color: var(--orange); box-shadow: 0 2px 8px rgba(245,166,35,0.15); }
+    .sug-ava { width: 36px; height: 36px; border-radius: 8px; background: var(--orange-light); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .sug-info { flex: 1; }
+    .sug-name { font-weight: 700; font-size: 0.85rem; }
+    .sug-sub { font-size: 0.73rem; color: var(--text-3); margin-top: 2px; }
+    .sug-cal { font-weight: 800; color: var(--orange); font-size: 0.88rem; white-space: nowrap; }
+    .sug-add-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--orange-light); border: none; cursor: pointer;
+      color: var(--orange); font-size: 1.2rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .sug-add-btn:hover { background: var(--orange); color: white; }
+
+    /* ───────── DATE ROW ───────── */
+    .date-row {
+      display: flex; align-items: center; gap: 10px;
+      background: white; padding: 12px 16px; border-radius: var(--radius);
+      box-shadow: var(--card-shadow); margin-bottom: 16px;
+    }
+    .date-row label { font-size: 0.8rem; font-weight: 700; color: var(--text-3); white-space: nowrap; }
+    .date-row input { flex: 1; max-width: 160px; }
+    .date-nav { display: flex; gap: 4px; margin-left: auto; }
+    .date-nav button {
+      min-width: 36px; height: 36px; border: 1.5px solid var(--gray-200);
+      border-radius: 8px; background: white; cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; color: var(--text-2); font-weight: 600;
+      padding: 0 10px;
+    }
+    .date-nav button:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-light); }
+
+    /* ───────── AUTOCOMPLETE ───────── */
+    .autocomplete-wrap { position: relative; }
+    .autocomplete-list {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      background: white; border: 1.5px solid var(--primary);
+      border-radius: var(--radius-sm); max-height: 240px; overflow-y: auto;
+      z-index: 300; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .autocomplete-list::-webkit-scrollbar { width: 4px; }
+    .autocomplete-list::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
+    .ac-item {
+      padding: 11px 14px; cursor: pointer; font-size: 0.88rem;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; justify-content: space-between; align-items: center;
+      transition: background 0.15s;
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover { background: var(--primary-light); }
+    .ac-name { font-weight: 600; }
+    .ac-meta { font-size: 0.75rem; color: var(--text-3); text-align: right; line-height: 1.5; }
+
+    /* ───────── LOOKUP TABLE ───────── */
+    .search-input-wrap {
+      position: relative; margin-bottom: 16px;
+    }
+    .search-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; color: var(--text-3); pointer-events: none;
+    }
+    .search-input { padding-left: 40px !important; }
+    .food-table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 520px; }
+    thead tr { background: var(--gray-50); }
+    th {
+      padding: 11px 14px; text-align: left;
+      font-size: 0.72rem; font-weight: 800; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      border-bottom: 1.5px solid var(--gray-200);
+      white-space: nowrap;
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--gray-50); }
+    .food-name-cell { font-weight: 700; }
+    .food-cat { font-size: 0.72rem; color: var(--text-3); margin-top: 1px; }
+    .cal-cell { font-weight: 800; color: var(--primary-dark); }
+    .num-cell { font-weight: 600; color: var(--text-2); }
+    .cat-chip {
+      display: inline-block; padding: 2px 8px; border-radius: 20px;
+      font-size: 0.68rem; font-weight: 700;
+    }
+    .cat-staple { background: #fff8ec; color: #b45309; }
+    .cat-protein { background: var(--blue-light); color: var(--blue); }
+    .cat-veg { background: var(--primary-light); color: var(--primary-dark); }
+    .cat-soup { background: #f0f0ff; color: #6060c0; }
+    .cat-drink { background: #fff0f0; color: var(--accent); }
+    .cat-dessert { background: var(--purple-light); color: var(--purple); }
+    .cat-snack { background: var(--orange-light); color: var(--orange); }
+    .table-count { font-size: 0.8rem; color: var(--text-3); margin-bottom: 10px; }
+
+    /* ───────── CHART ───────── */
+    .chart-wrap { position: relative; height: 260px; }
+    .chart-wrap-sm { position: relative; height: 200px; }
+
+    /* ───────── EMPTY STATE ───────── */
+    .empty {
+      text-align: center; padding: 40px 20px; color: var(--text-3);
+    }
+    .empty .ei { font-size: 3rem; margin-bottom: 12px; line-height: 1; }
+    .empty p { font-size: 0.9rem; max-width: 240px; margin: 0 auto; line-height: 1.5; }
+
+    /* ───────── DIVIDER ───────── */
+    hr { border: none; border-top: 1px solid var(--gray-200); margin: 16px 0; }
+
+    /* ───────── DOT ───────── */
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    /* ───────── TOAST ───────── */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(10px);
+      background: var(--text); color: white; padding: 10px 20px; border-radius: 24px;
+      font-size: 0.875rem; font-weight: 600; z-index: 999;
+      opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ───────── ANIMATIONS ───────── */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlide 0.3s ease; }
+
+    /* ───────── RESPONSIVE ───────── */
+    @media (max-width: 640px) {
+      :root { --nav-h: 58px; }
+      main { padding: 14px 12px calc(var(--bottom-h) + 16px); }
+      .top-nav { display: none; }
+      .bottom-nav { display: flex; }
+      .card { padding: 16px; border-radius: 14px; }
+      .form-row-3 { grid-template-columns: 1fr 1fr; }
+      .stat-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-val { font-size: 1.3rem; }
+      .member-grid { grid-template-columns: 1fr 1fr; }
+      .chart-wrap { height: 220px; }
+      .date-row input { max-width: 130px; }
+      table { min-width: 480px; font-size: 0.8rem; }
+      th, td { padding: 9px 10px; }
+    }
+    @media (max-width: 400px) {
+      .form-row { grid-template-columns: 1fr; }
+      .stat-grid { gap: 6px; }
+      .member-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 641px) {
+      main { padding-bottom: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <div class="header-logo">🥗</div>
+    <h1>Dinh Dưỡng Gia Đình<small>Theo dõi sức khoẻ mỗi ngày</small></h1>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</header>
+
+<!-- TOP NAV (desktop) -->
+<nav class="top-nav">
+  <button class="active" onclick="showTab('members',this)">
+    <span class="nav-icon">👨‍👩‍👧</span> Thành viên
+  </button>
+  <button onclick="showTab('log',this)">
+    <span class="nav-icon">🍽️</span> Nhập bữa ăn
+  </button>
+  <button onclick="showTab('dashboard',this)">
+    <span class="nav-icon">📊</span> Tổng quan
+  </button>
+  <button onclick="showTab('chart',this)">
+    <span class="nav-icon">📈</span> Biểu đồ tuần
+  </button>
+  <button onclick="showTab('lookup',this)">
+    <span class="nav-icon">🔍</span> Tra cứu dinh dưỡng
+  </button>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="active" onclick="showTab('members',this)" data-tab="members">
+      <span class="bn-icon">👨‍👩‍👧</span>
+      <span class="bn-label">Thành viên</span>
+    </button>
+    <button onclick="showTab('log',this)" data-tab="log">
+      <span class="bn-icon">🍽️</span>
+      <span class="bn-label">Bữa ăn</span>
+    </button>
+    <button onclick="showTab('dashboard',this)" data-tab="dashboard">
+      <span class="bn-icon">📊</span>
+      <span class="bn-label">Tổng quan</span>
+    </button>
+    <button onclick="showTab('chart',this)" data-tab="chart">
+      <span class="bn-icon">📈</span>
+      <span class="bn-label">Biểu đồ</span>
+    </button>
+    <button onclick="showTab('lookup',this)" data-tab="lookup">
+      <span class="bn-icon">🔍</span>
+      <span class="bn-label">Tra cứu</span>
+    </button>
+  </div>
+</div>
+
+<main>
+
+  <!-- ═══════════════ TAB: MEMBERS ═══════════════ -->
+  <div id="tab-members" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <div class="icon-wrap icon-green">➕</div>
+        Thêm thành viên gia đình
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Họ tên</label>
+          <input type="text" id="m-name" placeholder="Ví dụ: Minh Anh" />
+        </div>
+        <div class="form-group">
+          <label>Biểu tượng</label>
+          <select id="m-avatar">
+            <option value="👦">👦 Bé trai</option>
+            <option value="👧">👧 Bé gái</option>
+            <option value="👨">👨 Bố</option>
+            <option value="👩" selected>👩 Mẹ</option>
+            <option value="👴">👴 Ông</option>
+            <option value="👵">👵 Bà</option>
+            <option value="🧑">🧑 Khác</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tuổi</label>
+          <input type="number" id="m-age" placeholder="25" min="1" max="120" />
+        </div>
+        <div class="form-group">
+          <label>Giới tính</label>
+          <select id="m-gender">
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cân nặng (kg)</label>
+          <input type="number" id="m-weight" placeholder="60" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label>Mục tiêu calo / ngày</label>
+          <input type="number" id="m-goal" placeholder="2000" />
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="addMember()">
+        ➕ Thêm thành viên
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon-wrap icon-green">👨‍👩‍👧‍👦</div>
+        Danh sách thành viên
+      </div>
+      <div class="member-grid" id="memberList"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB: LOG ═══════════════ -->
+  <div id="tab-log" class="tab-panel">
+    <div class="date-row">
+      <label>📅</label>
+      <input type="date" id="logDate" onchange="renderMealLog()" />
+      <div class="date-nav">
+        <button onclick="changeDate(-1)" title="Hôm qua">‹</button>
+        <button onclick="changeDate(0)" title="Hôm nay" style="font-size:0.8rem">Hôm nay</button>
+        <button onclick="changeDate(1)" title="Ngày mai">›</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon-wrap icon-orange">✏️</div>
+        Nhập bữa ăn mới
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Thành viên</label>
+          <select id="log-member" onchange="renderDaySummary()">
+            <option value="">-- Chọn --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bữa ăn</label>
+          <select id="log-meal">
+            <option value="Bữa sáng">🌅 Bữa sáng</option>
+            <option value="Bữa trưa">☀️ Bữa trưa</option>
+            <option value="Bữa tối">🌙 Bữa tối</option>
+            <option value="Ăn vặt">🍎 Ăn vặt</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Tên thực phẩm</label>
+        <div class="autocomplete-wrap">
+          <input type="text" id="log-food" placeholder="Gõ để tìm thực phẩm..." oninput="foodAutocomplete()" autocomplete="off" />
+          <div class="autocomplete-list" id="autocompleteList" style="display:none"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Khối lượng (gram)</label>
+          <input type="number" id="log-gram" placeholder="150" min="1" oninput="estimateNutrition()" />
+        </div>
+        <div class="form-group">
+          <label>Calo (kcal)</label>
+          <input type="number" id="log-cal" placeholder="200" step="0.1" />
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label>Protein (g)</label>
+          <input type="number" id="log-protein" placeholder="10" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label>Carbs (g)</label>
+          <input type="number" id="log-carbs" placeholder="30" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label>Chất béo (g)</label>
+          <input type="number" id="log-fat" placeholder="5" step="0.1" />
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="addMealEntry()">
+        ✅ Lưu bữa ăn
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon-wrap icon-blue">📋</div>
+        Nhật ký bữa ăn trong ngày
+      </div>
+      <div id="daySummary"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB: DASHBOARD ═══════════════ -->
+  <div id="tab-dashboard" class="tab-panel">
+    <div class="date-row">
+      <label>📅</label>
+      <input type="date" id="dashDate" onchange="renderDashboard()" />
+      <div class="date-nav" style="margin-left:auto">
+        <button onclick="dashChangeDate(-1)">‹</button>
+        <button onclick="dashChangeDate(0)" style="font-size:0.8rem">Hôm nay</button>
+        <button onclick="dashChangeDate(1)">›</button>
+      </div>
+    </div>
+    <div id="dashboardContent"></div>
+  </div>
+
+  <!-- ═══════════════ TAB: CHART ═══════════════ -->
+  <div id="tab-chart" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <div class="icon-wrap icon-blue">📈</div>
+        Biểu đồ calo theo tuần
+      </div>
+      <div class="form-row" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Thành viên</label>
+          <select id="chart-member" onchange="renderWeekChart()">
+            <option value="all">-- Tất cả --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Chọn tuần</label>
+          <input type="date" id="chart-week" onchange="renderWeekChart()" />
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="weekChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <div class="icon-wrap icon-purple">🥧</div>
+        Phân bổ dinh dưỡng TB trong tuần
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center">
+        <div class="chart-wrap-sm">
+          <canvas id="macroChart"></canvas>
+        </div>
+        <div id="macroStats"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB: LOOKUP ═══════════════ -->
+  <div id="tab-lookup" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <div class="icon-wrap icon-blue">🔍</div>
+        Tra cứu dinh dưỡng 50 món Việt Nam
+      </div>
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="lookupSearch" placeholder="Tìm tên món ăn..." oninput="renderLookupTable()" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px" id="catFilters"></div>
+      <div class="table-count" id="lookupCount"></div>
+      <div class="food-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Món ăn</th>
+              <th>Danh mục</th>
+              <th>Calo</th>
+              <th>Protein</th>
+              <th>Carbs</th>
+              <th>Chất béo</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lookupTableBody"></tbody>
+        </table>
+      </div>
+      <p style="font-size:0.72rem;color:var(--text-3);margin-top:10px">* Giá trị tính trên 100g thực phẩm (hoặc 1 đơn vị nếu ghi chú)</p>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  FOOD DATABASE — 50 món Việt Nam
+// ═══════════════════════════════════════════════
+const FOODS = [
+  // Cơm / Xôi / Bột
+  { name:'Cơm trắng',        cat:'Tinh bột', cal:130, p:2.7,  c:28.2, f:0.3,  icon:'🍚' },
+  { name:'Cơm chiên trứng',  cat:'Tinh bột', cal:198, p:5.8,  c:28,   f:8,    icon:'🍳' },
+  { name:'Cơm tấm sườn',     cat:'Tinh bột', cal:290, p:18,   c:32,   f:10,   icon:'🍖' },
+  { name:'Xôi gà',           cat:'Tinh bột', cal:240, p:14,   c:38,   f:5,    icon:'🍗' },
+  { name:'Xôi đậu đen',      cat:'Tinh bột', cal:195, p:7,    c:38,   f:2,    icon:'🫘' },
+  { name:'Bánh chưng',       cat:'Tinh bột', cal:218, p:6,    c:40,   f:4,    icon:'🟩' },
+  { name:'Khoai lang hấp',   cat:'Tinh bột', cal:86,  p:1.6,  c:20,   f:0.1,  icon:'🍠' },
+  { name:'Khoai mì luộc',    cat:'Tinh bột', cal:160, p:1.4,  c:38,   f:0.3,  icon:'🥔' },
+  { name:'Bắp ngô luộc',     cat:'Tinh bột', cal:86,  p:3.3,  c:19,   f:1.4,  icon:'🌽' },
+  // Phở / Bún / Mì
+  { name:'Phở bò',           cat:'Bún phở',  cal:215, p:12,   c:35,   f:4,    icon:'🍜' },
+  { name:'Phở gà',           cat:'Bún phở',  cal:190, p:14,   c:33,   f:3,    icon:'🍜' },
+  { name:'Bún bò Huế',       cat:'Bún phở',  cal:250, p:15,   c:38,   f:5,    icon:'🍜' },
+  { name:'Bún chả',          cat:'Bún phở',  cal:240, p:14,   c:35,   f:6,    icon:'🍢' },
+  { name:'Bún thịt nướng',   cat:'Bún phở',  cal:230, p:13,   c:34,   f:5.5,  icon:'🍢' },
+  { name:'Hủ tiếu',          cat:'Bún phở',  cal:190, p:10,   c:32,   f:3.5,  icon:'🍜' },
+  { name:'Mì Quảng',         cat:'Bún phở',  cal:245, p:14,   c:36,   f:6,    icon:'🍜' },
+  { name:'Mì gói (1 gói)',   cat:'Bún phở',  cal:440, p:10,   c:64,   f:16,   icon:'🍜', note:'1 gói (85g)' },
+  // Bánh
+  { name:'Bánh mì thịt',     cat:'Bánh',     cal:265, p:12,   c:38,   f:8,    icon:'🥖' },
+  { name:'Bánh mì trứng',    cat:'Bánh',     cal:210, p:9,    c:30,   f:7,    icon:'🥖' },
+  { name:'Bánh cuốn',        cat:'Bánh',     cal:140, p:5,    c:28,   f:1.5,  icon:'🫔' },
+  { name:'Bánh xèo',         cat:'Bánh',     cal:200, p:7,    c:28,   f:6,    icon:'🥞' },
+  { name:'Bánh bao',         cat:'Bánh',     cal:220, p:8,    c:38,   f:5,    icon:'🥟', note:'1 cái (100g)' },
+  { name:'Chả giò',          cat:'Bánh',     cal:280, p:10,   c:25,   f:16,   icon:'🥚' },
+  { name:'Gỏi cuốn',         cat:'Bánh',     cal:100, p:5.5,  c:14,   f:2,    icon:'🫔', note:'1 cuốn (80g)' },
+  { name:'Bánh tráng nướng', cat:'Ăn vặt',   cal:360, p:8,    c:70,   f:5,    icon:'🫓' },
+  { name:'Nem chua',         cat:'Ăn vặt',   cal:165, p:13,   c:8,    f:9,    icon:'🍡', note:'1 cái (50g)' },
+  // Thịt / Hải sản
+  { name:'Thịt gà luộc',     cat:'Đạm',      cal:165, p:31,   c:0,    f:3.6,  icon:'🍗' },
+  { name:'Thịt heo quay',    cat:'Đạm',      cal:295, p:22,   c:0,    f:22,   icon:'🥩' },
+  { name:'Thịt bò lúc lắc',  cat:'Đạm',      cal:271, p:26,   c:5,    f:17,   icon:'🥩' },
+  { name:'Cá kho tộ',        cat:'Đạm',      cal:165, p:22,   c:5,    f:6,    icon:'🐟' },
+  { name:'Tôm rang muối',    cat:'Đạm',      cal:120, p:22,   c:3,    f:2.5,  icon:'🦐' },
+  { name:'Mực xào',          cat:'Đạm',      cal:110, p:18,   c:5,    f:2,    icon:'🦑' },
+  { name:'Trứng chiên',      cat:'Đạm',      cal:185, p:12,   c:1,    f:14,   icon:'🍳', note:'1 quả (60g)' },
+  { name:'Trứng luộc',       cat:'Đạm',      cal:155, p:13,   c:1.1,  f:11,   icon:'🥚', note:'1 quả (60g)' },
+  { name:'Đậu hũ chiên',     cat:'Đạm',      cal:170, p:12,   c:4,    f:12,   icon:'🟨' },
+  // Rau / Canh
+  { name:'Rau muống xào tỏi',cat:'Rau',      cal:25,  p:2.6,  c:3.5,  f:0.4,  icon:'🥬' },
+  { name:'Bắp cải luộc',     cat:'Rau',      cal:25,  p:1.3,  c:5.8,  f:0.1,  icon:'🥦' },
+  { name:'Canh chua cá',     cat:'Canh',     cal:60,  p:7,    c:8,    f:1.5,  icon:'🍲' },
+  { name:'Canh rau củ',      cat:'Canh',     cal:35,  p:2,    c:6,    f:0.5,  icon:'🍲' },
+  { name:'Canh khổ qua',     cat:'Canh',     cal:42,  p:3.5,  c:5,    f:1,    icon:'🍲' },
+  // Trái cây
+  { name:'Chuối',            cat:'Trái cây', cal:89,  p:1.1,  c:23,   f:0.3,  icon:'🍌' },
+  { name:'Xoài chín',        cat:'Trái cây', cal:60,  p:0.8,  c:15,   f:0.4,  icon:'🥭' },
+  { name:'Bơ (trái)',        cat:'Trái cây', cal:160, p:2,    c:9,    f:15,   icon:'🥑' },
+  { name:'Dưa hấu',          cat:'Trái cây', cal:30,  p:0.6,  c:7.6,  f:0.2,  icon:'🍉' },
+  // Đồ uống
+  { name:'Sữa tươi',         cat:'Đồ uống',  cal:61,  p:3.2,  c:4.8,  f:3.3,  icon:'🥛' },
+  { name:'Sữa đậu nành',     cat:'Đồ uống',  cal:54,  p:3.3,  c:5.5,  f:2,    icon:'🫗' },
+  { name:'Sinh tố bơ',       cat:'Đồ uống',  cal:280, p:4,    c:25,   f:18,   icon:'🥤', note:'1 ly (300ml)' },
+  { name:'Cà phê sữa đá',    cat:'Đồ uống',  cal:120, p:2,    c:20,   f:4,    icon:'☕', note:'1 ly (250ml)' },
+  { name:'Trà sữa trân châu', cat:'Đồ uống', cal:290, p:3,    c:55,   f:7,    icon:'🧋', note:'1 ly (500ml)' },
+  // Tráng miệng
+  { name:'Chè đậu xanh',     cat:'Tráng miệng', cal:150, p:5, c:30,   f:1,    icon:'🍮', note:'1 chén (200g)' },
+  { name:'Bánh flan',        cat:'Tráng miệng', cal:130, p:5, c:20,   f:4,    icon:'🍮', note:'1 cái (120g)' },
+  { name:'Sữa chua',         cat:'Tráng miệng', cal:59, p:3.5,c:5,    f:3.3,  icon:'🫙' },
+];
+
+// ═══════════════════════════════════════════════
+//  MEAL SUGGESTIONS
+// ═══════════════════════════════════════════════
+const MEAL_SUGGESTIONS = [
+  { name:'Cơm gà luộc + Canh rau', cal:420, p:33, c:45, f:8,  icon:'🍚', tags:['Bữa trưa','Bữa tối'], items:['Cơm trắng 150g','Gà luộc 120g','Canh rau 200g'] },
+  { name:'Phở bò 1 tô',            cal:430, p:24, c:60, f:8,  icon:'🍜', tags:['Bữa sáng','Bữa trưa'], items:['Phở bò (1 tô ~200g)'] },
+  { name:'Bún bò Huế',             cal:500, p:30, c:65, f:10, icon:'🍜', tags:['Bữa trưa'], items:['Bún bò Huế (1 tô ~200g)'] },
+  { name:'Cơm tấm sườn bì chả',    cal:550, p:30, c:60, f:20, icon:'🍖', tags:['Bữa trưa','Bữa tối'], items:['Cơm tấm 150g','Sườn nướng 100g'] },
+  { name:'Bánh mì thịt',           cal:350, p:15, c:45, f:12, icon:'🥖', tags:['Bữa sáng','Ăn vặt'], items:['Bánh mì thịt (1 ổ)'] },
+  { name:'Xôi gà',                 cal:420, p:20, c:65, f:8,  icon:'🍗', tags:['Bữa sáng'], items:['Xôi gà (1 hộp 200g)'] },
+  { name:'Gỏi cuốn tôm thịt x3',  cal:300, p:16, c:42, f:6,  icon:'🫔', tags:['Ăn vặt','Bữa trưa'], items:['3 cuốn gỏi cuốn'] },
+  { name:'Trứng chiên + Cơm',      cal:350, p:18, c:35, f:14, icon:'🍳', tags:['Bữa sáng','Bữa tối'], items:['Cơm trắng 150g','Trứng chiên 2 quả'] },
+  { name:'Mì gói + Trứng',         cal:500, p:20, c:65, f:16, icon:'🍜', tags:['Bữa tối','Ăn vặt'], items:['Mì gói 1 gói','Trứng 1 quả'] },
+  { name:'Chuối + Sữa chua',       cal:185, p:5,  c:40, f:3,  icon:'🍌', tags:['Ăn vặt'], items:['Chuối 1 quả','Sữa chua 1 hộp'] },
+  { name:'Sữa tươi + Bánh bao',    cal:340, p:12, c:58, f:8,  icon:'🥛', tags:['Bữa sáng','Ăn vặt'], items:['Sữa tươi 250ml','Bánh bao 1 cái'] },
+  { name:'Trái cây hỗn hợp',       cal:120, p:1.5,c:30, f:0.5,icon:'🍎', tags:['Ăn vặt'], items:['Chuối, Dưa hấu, Xoài'] },
+  { name:'Sinh tố bơ',             cal:280, p:4,  c:25, f:18, icon:'🥤', tags:['Ăn vặt','Bữa sáng'], items:['Sinh tố bơ 1 ly'] },
+  { name:'Canh chua cá + Cơm',     cal:390, p:28, c:50, f:7,  icon:'🍲', tags:['Bữa trưa','Bữa tối'], items:['Cơm trắng 150g','Canh chua cá 300g'] },
+  { name:'Chè đậu xanh',           cal:150, p:5,  c:30, f:1,  icon:'🍮', tags:['Ăn vặt','Tráng miệng'], items:['Chè đậu xanh 1 chén'] },
+];
+
+// ═══════════════════════════════════════════════
+//  DB
+// ═══════════════════════════════════════════════
+const DB = {
+  get members() { return JSON.parse(localStorage.getItem('fn2_members') || '[]'); },
+  set members(v) { localStorage.setItem('fn2_members', JSON.stringify(v)); },
+  get meals()   { return JSON.parse(localStorage.getItem('fn2_meals')   || '[]'); },
+  set meals(v)  { localStorage.setItem('fn2_meals',   JSON.stringify(v)); },
+};
+
+let selectedFood = null;
+let weekChartInst = null;
+let macroChartInst = null;
+let activeCatFilter = 'all';
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+(function init() {
+  const today = todayStr();
+  document.getElementById('logDate').value  = today;
+  document.getElementById('dashDate').value = today;
+  document.getElementById('chart-week').value = today;
+  document.getElementById('headerDate').textContent = formatDateVi(today);
+  renderMembers();
+  populateMemberSelects();
+  renderMealLog();
+  renderDashboard();
+  renderLookupTable();
+  buildCatFilters();
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.autocomplete-wrap')) hideAutocomplete();
+  });
+})();
+
+// ═══════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.top-nav button, .bottom-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  // activate both top-nav and bottom-nav button for this tab
+  document.querySelectorAll(`.top-nav button[onclick*="'${name}'"], .bottom-nav button[data-tab="${name}"]`).forEach(b => b.classList.add('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'log')       { renderMealLog(); renderDaySummary(); }
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'chart')     renderWeekChart();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════
+//  MEMBERS
+// ═══════════════════════════════════════════════
+const AVATAR_BG = ['#e6f9f1','#eaf3fc','#fff8ec','#fff0f0','#f5f0ff','#f0fff8'];
+function avatarBg(id) { return AVATAR_BG[parseInt(id.slice(-3)) % AVATAR_BG.length]; }
+
+function addMember() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) return toast('Vui lòng nhập tên thành viên');
+  const members = DB.members;
+  members.push({
+    id: Date.now().toString(),
+    name,
+    avatar: document.getElementById('m-avatar').value,
+    age:    +document.getElementById('m-age').value    || 0,
+    gender: document.getElementById('m-gender').value,
+    weight: +document.getElementById('m-weight').value || 0,
+    goal:   +document.getElementById('m-goal').value   || 2000,
+  });
+  DB.members = members;
+  ['m-name','m-age','m-weight','m-goal'].forEach(id => document.getElementById(id).value = '');
+  renderMembers();
+  populateMemberSelects();
+  toast('✅ Đã thêm: ' + name);
+}
+
+function deleteMember(id) {
+  if (!confirm('Xóa thành viên này?')) return;
+  DB.members = DB.members.filter(m => m.id !== id);
+  renderMembers(); populateMemberSelects();
+  toast('Đã xóa thành viên');
+}
+
+function renderMembers() {
+  const members = DB.members;
+  const el = document.getElementById('memberList');
+  if (!members.length) {
+    el.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="ei">👨‍👩‍👧‍👦</div><p>Chưa có thành viên nào. Thêm để bắt đầu theo dõi!</p></div>`;
+    return;
+  }
+  el.innerHTML = members.map(m => `
+    <div class="member-card animate-in">
+      <button class="member-del" onclick="deleteMember('${m.id}')" title="Xóa">✕</button>
+      <div class="member-avatar" style="background:${avatarBg(m.id)}">${m.avatar}</div>
+      <div class="member-name">${m.name}</div>
+      <div class="member-meta">${m.gender}${m.age ? ' · ' + m.age + ' tuổi' : ''}${m.weight ? ' · ' + m.weight + 'kg' : ''}</div>
+      <div class="member-goal-pill">🎯 ${m.goal.toLocaleString()} kcal/ngày</div>
+    </div>
+  `).join('');
+}
+
+function populateMemberSelects() {
+  const members = DB.members;
+  const opts = '<option value="">-- Chọn thành viên --</option>' +
+    members.map(m => `<option value="${m.id}">${m.avatar} ${m.name}</option>`).join('');
+  document.getElementById('log-member').innerHTML = opts;
+  document.getElementById('chart-member').innerHTML =
+    '<option value="all">-- Tất cả --</option>' +
+    members.map(m => `<option value="${m.id}">${m.avatar} ${m.name}</option>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  AUTOCOMPLETE
+// ═══════════════════════════════════════════════
+function foodAutocomplete() {
+  const q = document.getElementById('log-food').value.trim().toLowerCase();
+  const list = document.getElementById('autocompleteList');
+  selectedFood = null;
+  if (!q) { list.style.display = 'none'; return; }
+  const matches = FOODS.filter(f => f.name.toLowerCase().includes(q)).slice(0, 8);
+  if (!matches.length) { list.style.display = 'none'; return; }
+  list.innerHTML = matches.map((f, i) => `
+    <div class="ac-item" onclick="selectFood(${i}, ${JSON.stringify(f).replace(/"/g,'&quot;')})">
+      <span class="ac-name">${f.icon} ${f.name}${f.note ? ' <span style="font-weight:400;color:var(--text-3)">(' + f.note + ')</span>' : ''}</span>
+      <span class="ac-meta">${f.cal} kcal<br><span style="color:var(--blue)">${f.p}g P</span></span>
+    </div>
+  `).join('');
+  list.style.display = 'block';
+}
+
+function selectFood(_, food) {
+  selectedFood = food;
+  document.getElementById('log-food').value = food.name;
+  hideAutocomplete();
+  estimateNutrition();
+}
+
+function hideAutocomplete() {
+  document.getElementById('autocompleteList').style.display = 'none';
+}
+
+function estimateNutrition() {
+  if (!selectedFood) return;
+  const g = +document.getElementById('log-gram').value || 0;
+  if (!g) return;
+  const r = g / 100;
+  document.getElementById('log-cal').value     = +(selectedFood.cal * r).toFixed(1);
+  document.getElementById('log-protein').value = +(selectedFood.p   * r).toFixed(1);
+  document.getElementById('log-carbs').value   = +(selectedFood.c   * r).toFixed(1);
+  document.getElementById('log-fat').value     = +(selectedFood.f   * r).toFixed(1);
+}
+
+// ═══════════════════════════════════════════════
+//  MEAL LOG
+// ═══════════════════════════════════════════════
+function addMealEntry() {
+  const memberId = document.getElementById('log-member').value;
+  const food     = document.getElementById('log-food').value.trim();
+  const cal      = +document.getElementById('log-cal').value;
+  if (!memberId) return toast('⚠️ Chọn thành viên trước');
+  if (!food)     return toast('⚠️ Nhập tên thực phẩm');
+  if (!cal)      return toast('⚠️ Nhập lượng calo');
+
+  const meals = DB.meals;
+  meals.push({
+    id: Date.now().toString(),
+    memberId,
+    date:    document.getElementById('logDate').value,
+    meal:    document.getElementById('log-meal').value,
+    food,
+    gram:    +document.getElementById('log-gram').value    || 0,
+    cal,
+    protein: +document.getElementById('log-protein').value || 0,
+    carbs:   +document.getElementById('log-carbs').value   || 0,
+    fat:     +document.getElementById('log-fat').value     || 0,
+    icon:    selectedFood ? selectedFood.icon : '🍽️',
+  });
+  DB.meals = meals;
+  ['log-food','log-gram','log-cal','log-protein','log-carbs','log-fat'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  selectedFood = null;
+  toast('✅ Đã lưu bữa ăn!');
+  renderMealLog(); renderDaySummary();
+}
+
+function deleteMeal(id) {
+  DB.meals = DB.meals.filter(m => m.id !== id);
+  renderMealLog(); renderDaySummary();
+  toast('Đã xóa');
+}
+
+function renderMealLog() { renderDaySummary(); }
+
+function renderDaySummary() {
+  const date = document.getElementById('logDate').value;
+  const selectedMemberId = document.getElementById('log-member').value;
+  const members = DB.members;
+  const dayMeals = DB.meals.filter(m => m.date === date);
+  const el = document.getElementById('daySummary');
+
+  if (!members.length) {
+    el.innerHTML = `<div class="empty"><div class="ei">👤</div><p>Chưa có thành viên nào</p></div>`; return;
+  }
+
+  const displayMembers = selectedMemberId
+    ? members.filter(m => m.id === selectedMemberId)
+    : members;
+
+  let html = '';
+  displayMembers.forEach(member => {
+    const entries = dayMeals.filter(m => m.memberId === member.id);
+    const T = entries.reduce((a, e) => ({
+      cal: a.cal+e.cal, protein: a.protein+e.protein, carbs: a.carbs+e.carbs, fat: a.fat+e.fat
+    }), {cal:0,protein:0,carbs:0,fat:0});
+
+    const pct = Math.min(100, Math.round(T.cal / member.goal * 100));
+    const fillClass = pct < 80 ? 'pf-green' : pct < 110 ? 'pf-orange' : 'pf-red';
+    const status = getStatus(T.cal, member.goal);
+
+    const mealGroups = ['Bữa sáng','Bữa trưa','Bữa tối','Ăn vặt'];
+    const mealIcons  = { 'Bữa sáng':'🌅', 'Bữa trưa':'☀️', 'Bữa tối':'🌙', 'Ăn vặt':'🍎' };
+    let entriesHtml = '';
+    mealGroups.forEach(mealType => {
+      const group = entries.filter(e => e.meal === mealType);
+      if (!group.length) return;
+      const mealCal = group.reduce((s,e) => s + e.cal, 0);
+      entriesHtml += `
+        <div class="meal-group-title">${mealIcons[mealType]} ${mealType} <span style="font-weight:400;font-size:0.75rem;color:var(--text-3);">${Math.round(mealCal)} kcal</span></div>
+        ${group.map(e => `
+          <div class="meal-entry">
+            <span class="meal-icon">${e.icon || '🍽️'}</span>
+            <div class="meal-info">
+              <div class="meal-name">${e.food}${e.gram ? ` <span style="font-weight:400;color:var(--text-3)">(${e.gram}g)</span>` : ''}</div>
+              <div class="badge-row">
+                <span class="badge b-p">P ${e.protein}g</span>
+                <span class="badge b-c">C ${e.carbs}g</span>
+                <span class="badge b-f">F ${e.fat}g</span>
+              </div>
+            </div>
+            <div class="meal-cals">${Math.round(e.cal)}<span style="font-size:0.72rem;font-weight:400;color:var(--text-3)"> kcal</span></div>
+            <button class="btn btn-danger btn-sm" onclick="deleteMeal('${e.id}')">✕</button>
+          </div>
+        `).join('')}
+      `;
+    });
+
+    html += `
+      <div class="person-block animate-in">
+        <div class="person-header">
+          <span class="person-ava">${member.avatar}</span>
+          <div class="person-info">
+            <div class="person-name">${member.name}</div>
+            <div style="display:flex;align-items:baseline;gap:6px;margin:2px 0">
+              <span class="person-cals">${Math.round(T.cal)}</span>
+              <span class="person-goal-text">/ ${member.goal} kcal</span>
+            </div>
+            <div class="badge-row">
+              <span class="badge b-p">P ${T.protein.toFixed(1)}g</span>
+              <span class="badge b-c">C ${T.carbs.toFixed(1)}g</span>
+              <span class="badge b-f">F ${T.fat.toFixed(1)}g</span>
+            </div>
+          </div>
+          <span class="status-chip ${status.cls}">${status.icon} ${status.label}</span>
+        </div>
+        <div class="person-body">
+          <div class="progress-bar-wrap">
+            <div class="progress-top"><span>Tiến độ</span><span>${pct}%</span></div>
+            <div class="progress-track"><div class="progress-fill ${fillClass}" style="width:${pct}%"></div></div>
+          </div>
+          ${entriesHtml || '<div class="empty" style="padding:16px"><p>Chưa có bữa ăn nào</p></div>'}
+        </div>
+      </div>
+    `;
+  });
+
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════
+function dashChangeDate(offset) {
+  const input = document.getElementById('dashDate');
+  if (offset === 0) { input.value = todayStr(); }
+  else {
+    const d = new Date(input.value || todayStr());
+    d.setDate(d.getDate() + offset);
+    input.value = d.toISOString().split('T')[0];
+  }
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const date = document.getElementById('dashDate').value;
+  const members = DB.members;
+  const dayMeals = DB.meals.filter(m => m.date === date);
+  const el = document.getElementById('dashboardContent');
+
+  if (!members.length) {
+    el.innerHTML = `<div class="card"><div class="empty"><div class="ei">📊</div><p>Thêm thành viên để xem tổng quan</p></div></div>`; return;
+  }
+
+  const allCal     = dayMeals.reduce((s,m) => s+m.cal,     0);
+  const allProtein = dayMeals.reduce((s,m) => s+m.protein, 0);
+  const allCarbs   = dayMeals.reduce((s,m) => s+m.carbs,   0);
+  const allFat     = dayMeals.reduce((s,m) => s+m.fat,     0);
+
+  let html = `
+    <div class="card animate-in">
+      <div class="card-title"><div class="icon-wrap icon-green">🏠</div>Tổng gia đình — ${formatDateVi(date)}</div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Tổng calo</div>
+          <div class="stat-val" style="color:var(--primary-dark)">${Math.round(allCal)}</div>
+          <div class="stat-unit">kcal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Số lần ăn</div>
+          <div class="stat-val" style="color:var(--blue)">${dayMeals.length}</div>
+          <div class="stat-unit">bữa</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Đã ghi</div>
+          <div class="stat-val" style="color:var(--purple)">${new Set(dayMeals.map(m=>m.memberId)).size}/${members.length}</div>
+          <div class="stat-unit">người</div>
+        </div>
+      </div>
+      <div class="stat-grid" style="margin-top:10px">
+        <div class="stat-card"><div class="stat-label">Protein</div><div class="stat-val" style="color:var(--blue);font-size:1.3rem">${allProtein.toFixed(0)}g</div></div>
+        <div class="stat-card"><div class="stat-label">Carbs</div><div class="stat-val" style="color:var(--orange);font-size:1.3rem">${allCarbs.toFixed(0)}g</div></div>
+        <div class="stat-card"><div class="stat-label">Chất béo</div><div class="stat-val" style="color:var(--accent);font-size:1.3rem">${allFat.toFixed(0)}g</div></div>
+      </div>
+    </div>
+  `;
+
+  // Per member + suggestions
+  members.forEach(member => {
+    const entries = dayMeals.filter(m => m.memberId === member.id);
+    const T = entries.reduce((a,e) => ({cal:a.cal+e.cal,protein:a.protein+e.protein,carbs:a.carbs+e.carbs,fat:a.fat+e.fat}), {cal:0,protein:0,carbs:0,fat:0});
+    const pct = Math.min(100, Math.round(T.cal / member.goal * 100));
+    const status = getStatus(T.cal, member.goal);
+    const deficit = member.goal - T.cal;
+
+    let suggestionHtml = '';
+    if (deficit >= 250) {
+      const suggestions = getSuggestions(deficit);
+      suggestionHtml = `
+        <div class="suggestion-card">
+          <div class="suggestion-header">
+            <span style="font-size:1.3rem">💡</span>
+            <div>
+              <h4>Gợi ý bổ sung dinh dưỡng</h4>
+              <span class="suggestion-deficit">Còn thiếu ~${Math.round(deficit)} kcal</span>
+            </div>
+          </div>
+          <div class="suggestion-items">
+            ${suggestions.map(s => `
+              <div class="suggestion-item" onclick="fillSuggestion('${member.id}', ${JSON.stringify(s).replace(/"/g,'&quot;')})">
+                <div class="sug-ava">${s.icon}</div>
+                <div class="sug-info">
+                  <div class="sug-name">${s.name}</div>
+                  <div class="sug-sub">${s.items.join(' · ')}</div>
+                  <div class="badge-row" style="margin-top:4px">
+                    <span class="badge b-p">P ${s.p}g</span>
+                    <span class="badge b-c">C ${s.c}g</span>
+                    <span class="badge b-f">F ${s.f}g</span>
+                  </div>
+                </div>
+                <div style="text-align:right">
+                  <div class="sug-cal">${s.cal} kcal</div>
+                  <button class="sug-add-btn" title="Thêm vào nhật ký">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    html += `
+      <div class="card animate-in">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <span style="font-size:2.2rem">${member.avatar}</span>
+          <div style="flex:1">
+            <div style="font-weight:800;font-size:1rem">${member.name}</div>
+            <div style="display:flex;align-items:baseline;gap:6px">
+              <span style="font-size:1.6rem;font-weight:900;color:var(--primary-dark)">${Math.round(T.cal)}</span>
+              <span style="font-size:0.8rem;color:var(--text-3)">/ ${member.goal} kcal</span>
+            </div>
+          </div>
+          <span class="status-chip ${status.cls}">${status.icon} ${status.label}</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-top"><span>Tiến độ calo hôm nay</span><span>${pct}%</span></div>
+          <div class="progress-track" style="height:10px"><div class="progress-fill ${pct<80?'pf-green':pct<110?'pf-orange':'pf-red'}" style="width:${pct}%"></div></div>
+        </div>
+        <div class="badge-row" style="margin:10px 0 4px">
+          <span class="badge b-p">Protein ${T.protein.toFixed(1)}g</span>
+          <span class="badge b-c">Carbs ${T.carbs.toFixed(1)}g</span>
+          <span class="badge b-f">Fat ${T.fat.toFixed(1)}g</span>
+          <span class="badge" style="background:var(--gray-100);color:var(--text-2)">${entries.length} bữa</span>
+        </div>
+        ${suggestionHtml}
+      </div>
+    `;
+  });
+
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+//  MEAL SUGGESTIONS LOGIC
+// ═══════════════════════════════════════════════
+function getSuggestions(deficit) {
+  // Sort by how well the meal fits the deficit (prefers filling 40-90% of deficit)
+  const scored = MEAL_SUGGESTIONS.map(s => {
+    const ratio = s.cal / deficit;
+    const score = ratio >= 0.3 && ratio <= 1.0 ? Math.abs(0.65 - ratio) : 999;
+    return { ...s, score };
+  }).sort((a, b) => a.score - b.score);
+  return scored.slice(0, 3);
+}
+
+function fillSuggestion(memberId, sug) {
+  // Switch to log tab and pre-fill the form
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.top-nav button, .bottom-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-log').classList.add('active');
+  document.querySelectorAll('.top-nav button[onclick*="\'log\'"], .bottom-nav button[data-tab="log"]').forEach(b => b.classList.add('active'));
+
+  document.getElementById('log-member').value  = memberId;
+  document.getElementById('log-food').value    = sug.name;
+  document.getElementById('log-cal').value     = sug.cal;
+  document.getElementById('log-protein').value = sug.p;
+  document.getElementById('log-carbs').value   = sug.c;
+  document.getElementById('log-fat').value     = sug.f;
+  selectedFood = { name: sug.name, cal: sug.cal, p: sug.p, c: sug.c, f: sug.f, icon: sug.icon };
+  renderDaySummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('💡 Đã điền thông tin gợi ý — kiểm tra và lưu!');
+}
+
+// ═══════════════════════════════════════════════
+//  WEEKLY CHART
+// ═══════════════════════════════════════════════
+function renderWeekChart() {
+  const memberId  = document.getElementById('chart-member').value;
+  const weekDate  = document.getElementById('chart-week').value;
+  if (!weekDate) return;
+  const weekDays  = getWeekDays(weekDate);
+  const labels    = weekDays.map(d => formatShortDate(d));
+  const members   = DB.members;
+  const meals     = DB.meals;
+  const COLORS    = ['#00b96b','#4a90d9','#f5a623','#ff6b6b','#8b5cf6','#1abc9c','#e67e22'];
+
+  let datasets = [];
+  if (memberId === 'all') {
+    members.forEach((m, i) => {
+      datasets.push({
+        label: m.avatar + ' ' + m.name,
+        data: weekDays.map(d => Math.round(meals.filter(e => e.memberId===m.id && e.date===d).reduce((s,e)=>s+e.cal,0))),
+        backgroundColor: COLORS[i % COLORS.length] + 'bb',
+        borderColor: COLORS[i % COLORS.length],
+        borderWidth: 2, borderRadius: 6,
+      });
+    });
+  } else {
+    const member = members.find(m => m.id === memberId);
+    if (!member) return;
+    datasets = [
+      {
+        label: member.avatar + ' ' + member.name + ' (kcal)',
+        data: weekDays.map(d => Math.round(meals.filter(e=>e.memberId===memberId&&e.date===d).reduce((s,e)=>s+e.cal,0))),
+        backgroundColor: '#00b96bbb', borderColor: '#00b96b',
+        borderWidth: 2, borderRadius: 8, type: 'bar',
+      },
+      {
+        label: 'Mục tiêu (' + member.goal + ' kcal)',
+        data: weekDays.map(() => member.goal),
+        borderColor: '#ff6b6b', borderWidth: 2,
+        borderDash: [6, 4], pointRadius: 0,
+        type: 'line', fill: false,
+      }
+    ];
+  }
+
+  const ctx = document.getElementById('weekChart').getContext('2d');
+  if (weekChartInst) weekChartInst.destroy();
+  weekChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { padding: 16, font: { size: 11 }, usePointStyle: true } } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f0f4f2' }, ticks: { callback: v => v.toLocaleString() + ' kcal', font: { size: 11 } } },
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  renderMacroChart(memberId, weekDays);
+}
+
+function renderMacroChart(memberId, weekDays) {
+  const meals = DB.meals;
+  let filtered = meals.filter(e => weekDays.includes(e.date));
+  if (memberId !== 'all') filtered = filtered.filter(e => e.memberId === memberId);
+  const T = filtered.reduce((a,e) => ({cal:a.cal+e.cal,protein:a.protein+e.protein,carbs:a.carbs+e.carbs,fat:a.fat+e.fat}),{cal:0,protein:0,carbs:0,fat:0});
+  const n = weekDays.length;
+  const pCal = T.protein*4, cCal = T.carbs*4, fCal = T.fat*9;
+  const total = pCal+cCal+fCal || 1;
+
+  const ctx2 = document.getElementById('macroChart').getContext('2d');
+  if (macroChartInst) macroChartInst.destroy();
+  macroChartInst = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['Protein','Carbs','Chất béo'],
+      datasets: [{ data: [pCal, cCal, fCal], backgroundColor: ['#4a90d9','#f5a623','#ff6b6b'], borderWidth: 0, hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '68%',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  document.getElementById('macroStats').innerHTML = `
+    <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:12px;font-weight:600">Trung bình mỗi ngày</div>
+    ${[
+      { label:'Protein', val:(T.protein/n).toFixed(1), pct:Math.round(pCal/total*100), color:'var(--blue)' },
+      { label:'Carbs',   val:(T.carbs/n).toFixed(1),   pct:Math.round(cCal/total*100), color:'var(--orange)' },
+      { label:'Chất béo',val:(T.fat/n).toFixed(1),     pct:Math.round(fCal/total*100), color:'var(--accent)' },
+    ].map(m => `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span class="dot" style="background:${m.color}"></span>
+        <span style="font-size:0.85rem;flex:1">${m.label}</span>
+        <span style="font-weight:800;font-size:0.9rem">${m.val}g</span>
+        <span style="font-size:0.75rem;color:var(--text-3);min-width:32px;text-align:right">${m.pct}%</span>
+      </div>
+    `).join('')}
+    <hr style="margin:12px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:0.82rem;color:var(--text-3)">TB calo / ngày</span>
+      <span style="font-weight:900;font-size:1rem;color:var(--primary-dark)">${Math.round(T.cal/n).toLocaleString()} kcal</span>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+//  LOOKUP TABLE
+// ═══════════════════════════════════════════════
+const ALL_CATS = ['Tất cả', ...new Set(FOODS.map(f => f.cat))];
+const CAT_CLASSES = { 'Tinh bột':'cat-staple','Đạm':'cat-protein','Rau':'cat-veg','Canh':'cat-soup','Đồ uống':'cat-drink','Tráng miệng':'cat-dessert','Ăn vặt':'cat-snack','Bún phở':'cat-staple','Bánh':'cat-snack','Trái cây':'cat-veg' };
+
+function buildCatFilters() {
+  const el = document.getElementById('catFilters');
+  el.innerHTML = ALL_CATS.map(cat => `
+    <button onclick="setCatFilter('${cat}', this)"
+      style="padding:5px 12px;border-radius:20px;border:1.5px solid var(--gray-200);
+             background:${cat==='Tất cả'?'var(--primary)':'white'};
+             color:${cat==='Tất cả'?'white':'var(--text-2)'};
+             font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit">
+      ${cat}
+    </button>
+  `).join('');
+}
+
+function setCatFilter(cat, btn) {
+  activeCatFilter = cat;
+  document.querySelectorAll('#catFilters button').forEach(b => {
+    b.style.background = 'white';
+    b.style.color = 'var(--text-2)';
+    b.style.borderColor = 'var(--gray-200)';
+  });
+  btn.style.background = 'var(--primary)';
+  btn.style.color = 'white';
+  btn.style.borderColor = 'var(--primary)';
+  renderLookupTable();
+}
+
+function renderLookupTable() {
+  const q   = (document.getElementById('lookupSearch').value || '').trim().toLowerCase();
+  const cat = activeCatFilter;
+  let rows = FOODS.filter(f => {
+    const matchQ   = !q || f.name.toLowerCase().includes(q);
+    const matchCat = cat === 'Tất cả' || f.cat === cat;
+    return matchQ && matchCat;
+  });
+
+  document.getElementById('lookupCount').textContent = `Hiển thị ${rows.length} / ${FOODS.length} món`;
+
+  const body = document.getElementById('lookupTableBody');
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-3)">Không tìm thấy món phù hợp</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = rows.map(f => `
+    <tr>
+      <td>
+        <div class="food-name-cell">${f.icon} ${f.name}</div>
+        ${f.note ? `<div class="food-cat">${f.note}</div>` : ''}
+      </td>
+      <td><span class="cat-chip ${CAT_CLASSES[f.cat] || 'cat-snack'}">${f.cat}</span></td>
+      <td class="cal-cell">${f.cal}</td>
+      <td class="num-cell" style="color:var(--blue)">${f.p}g</td>
+      <td class="num-cell" style="color:var(--orange)">${f.c}g</td>
+      <td class="num-cell" style="color:var(--accent)">${f.f}g</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="quickAdd(${JSON.stringify(f).replace(/"/g,'&quot;')})" title="Thêm nhanh vào nhật ký">+ Thêm</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function quickAdd(food) {
+  // Switch to log tab and pre-fill food
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.top-nav button, .bottom-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-log').classList.add('active');
+  document.querySelectorAll('.top-nav button[onclick*="\'log\'"], .bottom-nav button[data-tab=\'log\']').forEach(b => b.classList.add('active'));
+  document.getElementById('log-food').value = food.name;
+  selectedFood = food;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('💡 Điền khối lượng để tính dinh dưỡng tự động');
+}
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function getStatus(cal, goal) {
+  const pct = cal / goal * 100;
+  if (pct < 50)  return { cls:'sc-low',    icon:'🔵', label:'Thiếu nhiều' };
+  if (pct < 80)  return { cls:'sc-warn',   icon:'🟡', label:'Thiếu' };
+  if (pct < 110) return { cls:'sc-good',   icon:'🟢', label:'Đạt mục tiêu' };
+  return            { cls:'sc-danger', icon:'🔴', label:'Vượt mức' };
+}
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+function changeDate(offset) {
+  const input = document.getElementById('logDate');
+  if (offset === 0) { input.value = todayStr(); }
+  else { const d = new Date(input.value || todayStr()); d.setDate(d.getDate()+offset); input.value = d.toISOString().split('T')[0]; }
+  renderMealLog();
+}
+
+function getWeekDays(dateStr) {
+  const d = new Date(dateStr);
+  const diff = d.getDay() === 0 ? -6 : 1 - d.getDay();
+  const mon = new Date(d); mon.setDate(d.getDate() + diff);
+  return Array.from({length:7}, (_,i) => { const dd = new Date(mon); dd.setDate(mon.getDate()+i); return dd.toISOString().split('T')[0]; });
+}
+
+function formatDateVi(str) {
+  if (!str) return '';
+  const [y,m,d] = str.split('-');
+  const days = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+  const dn = new Date(str).getDay();
+  return `${days[dn]}, ${d}/${m}/${y}`;
+}
+
+function formatShortDate(str) {
+  const days = ['CN','T2','T3','T4','T5','T6','T7'];
+  const d = new Date(str);
+  return days[d.getDay()] + '\n' + d.getDate() + '/' + (d.getMonth()+1);
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
